@@ -183,3 +183,90 @@ document.addEventListener('DOMContentLoaded', () => {
         statsObserver.observe(statsSection);
     }
 });
+
+// Fleet Filtering
+const filterButtons = document.querySelectorAll('.filter-btn');
+const carCards = document.querySelectorAll('.car-card');
+
+filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        // Set active class on button
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const filter = button.dataset.filter;
+
+        carCards.forEach(card => {
+            const carType = card.querySelector('h3').textContent.toLowerCase();
+
+            if (filter === 'all' || carType.includes(filter)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Live Form Validation
+const form = document.querySelector('.contact-form form');
+const inputs = form.querySelectorAll('[data-validate]');
+
+const validate = (field) => {
+    const rule = field.dataset.validate;
+    const value = field.value;
+    let valid = true;
+
+    switch (rule) {
+        case 'required':
+            valid = value.trim() !== '';
+            break;
+        case 'email':
+            valid = /^\S+@\S+\.\S+$/.test(value);
+            break;
+        case 'phone':
+            valid = /^\+?[0-9\s-()]{7,}$/.test(value);
+            break;
+    }
+
+    if (valid) {
+        field.classList.remove('invalid');
+    } else {
+        field.classList.add('invalid');
+    }
+
+    return valid;
+};
+
+inputs.forEach(input => {
+    input.addEventListener('input', () => {
+        validate(input);
+    });
+});
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let formValid = true;
+
+    inputs.forEach(input => {
+        if (!validate(input)) {
+            formValid = false;
+        }
+    });
+
+    if (formValid) {
+        // Simulate form submission
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Sending...';
+        submitBtn.disabled = true;
+
+        setTimeout(() => {
+            alert('Thank you for your message! We will get back to you soon.');
+            form.reset();
+            inputs.forEach(input => input.classList.remove('invalid'));
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }, 2000);
+    }
+});
